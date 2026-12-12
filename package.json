@@ -12,9 +12,15 @@
     "serve": "node server/http.mjs --dist dist",
     "demo-data": "node tools/demo-data.mjs",
     "conformance": "node tools/conformance.mjs",
-    "test": "node tools/check-i18n.mjs && node tools/conformance.mjs --self"
+    "test": "node tools/check-i18n.mjs && node tools/conformance.mjs --self",
+    "fonts": "node tools/fetch-fonts.mjs",
+    "predev": "node tools/fetch-fonts.mjs",
+    "prebuild": "node tools/fetch-fonts.mjs",
+    "prebuild:sandbox": "node tools/fetch-fonts.mjs"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@fontsource/vt323": "^5.3.1"
+  },
   "optionalDependencies": {
     "pg": "^8.23.1"
   },

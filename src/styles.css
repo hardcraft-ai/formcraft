@@ -72,6 +72,9 @@ body { font: 14px/1.4 system-ui, sans-serif; }
   background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--size);
 }
 @media (max-width: 900px) { .fc { grid-template-columns: 1fr; } }
+.fc-table-side { max-height: calc(100vh - 62px); overflow-y: auto; padding-top: 12px; box-sizing: border-box; }
+.fc-table-side code { font-size: 11px; }
+@media (max-width: 1100px) { .fc:has(> .fc-table-side) { grid-template-columns: 1fr; } .fc-table-side { display: none; } }
 
 .fc-form { max-width: 920px; }
 .fc-title h1 { margin: 0 0 4px; font-size: 24px; }

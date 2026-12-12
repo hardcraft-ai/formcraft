@@ -6,8 +6,8 @@
     "fi": "Tarjous"
   },
   "description": {
-    "en": "Demo form for the offer table",
-    "fi": "Esimerkkilomake taululle offer"
+    "en": "Seller offers for parts, with quantity price breaks as rows. The Part field is a reference: type a part number or words from its description to find it.",
+    "fi": "Myyjien tarjoukset osille, määräportaiden hinnat riveinä. Osa-kenttä on viittaus: kirjoita osanumero tai sanoja kuvauksesta löytääksesi sen."
   },
   "source": {
     "schema": "demo",

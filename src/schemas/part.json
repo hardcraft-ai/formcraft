@@ -6,8 +6,8 @@
     "fi": "Osa"
   },
   "description": {
-    "en": "Demo form for the part table",
-    "fi": "Esimerkkilomake taululle part"
+    "en": "Parts catalogue: one row per part number in each context (demo, lab). Try the reference in the Offer form, the image and file fields under Details, and two tabs editing the same part.",
+    "fi": "Osaluettelo: yksi rivi osanumeroa kohden kussakin kontekstissa (demo, lab). Kokeile viittausta Tarjous-lomakkeella, kuva- ja tiedostokenttiä Tiedot-osiossa ja kahta välilehteä muokkaamassa samaa osaa."
   },
   "source": {
     "schema": "demo",

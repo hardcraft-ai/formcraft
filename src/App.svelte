@@ -316,6 +316,42 @@
     <div class="fc" data-skin={skin}>
       <Table {schema} {source} bind:query selected={opened} onopen={(a, i) => openRecord(a, i)}
         onlist={(l) => { schema.list = Object.fromEntries(Object.entries(l).filter(([, v]) => v !== undefined)); }} />
+      <aside class="fc-sidebar fc-table-side">
+        <section>
+          <h3>{label(schema.title)}</h3>
+          {#if schema.description}<p class="fc-side-help">{label(schema.description)}</p>{/if}
+          <p class="fc-side-help"><b>{baseSchema.source.schema ? `${baseSchema.source.schema}.` : ''}{baseSchema.source.table}</b>, {t('help.key')} ({baseSchema.source.key.join(', ')})</p>
+        </section>
+        <section>
+          <h3>{t('help.keys')}</h3>
+          <dl class="fc-keys">
+            <dt><kbd>↑</kbd><kbd>↓</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd></dt><dd>{t('help.table.move')}</dd>
+            <dt><kbd>Enter</kbd></dt><dd>{t('help.table.open')}</dd>
+            <dt><kbd>␣</kbd></dt><dd>{t('help.table.select')}</dd>
+            <dt><kbd>⌘</kbd><kbd>C</kbd></dt><dd>{t('help.table.copy')}</dd>
+            <dt><kbd>Esc</kbd></dt><dd>{t('help.table.clearSelection')}</dd>
+            <dt><kbd>/</kbd></dt><dd>{t('help.table.search')}</dd>
+            <dt><kbd>Alt</kbd><kbd>F</kbd></dt><dd>{t('help.table.filters')}</dd>
+            <dt><kbd>Alt</kbd><kbd>T</kbd> / <kbd>S</kbd></dt><dd>{t('help.table.modes')}</dd>
+            <dt><kbd>Alt</kbd><kbd>1–9</kbd></dt><dd>{t('help.skin')}</dd>
+          </dl>
+        </section>
+        <section>
+          <h3>{t('help.table.filterTitle')}</h3>
+          <dl class="fc-keys">
+            <dt><code>abc</code></dt><dd>{t('help.table.fContains')}</dd>
+            <dt><code>10..50</code></dt><dd>{t('help.table.fRange')}</dd>
+            <dt><code>&gt;=5</code> <code>&lt;=5</code></dt><dd>{t('help.table.fBound')}</dd>
+            <dt><code>2026-11</code></dt><dd>{t('help.table.fMonth')}</dd>
+            <dt><code>=</code> / <code>*</code></dt><dd>{t('help.table.fEmpty')}</dd>
+          </dl>
+          <p class="fc-side-help">{t('help.table.searchText')}</p>
+        </section>
+        <section>
+          <h3>{t('help.table.columnsTitle')}</h3>
+          <p class="fc-side-help">{t('help.table.columnsText')}</p>
+        </section>
+      </aside>
     </div>
   {:else if mode === 'schema'}
     <div class="fc fc-edit-mode" data-skin={skin}>

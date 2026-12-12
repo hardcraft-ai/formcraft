@@ -11,6 +11,13 @@ const dataFiles = import.meta.glob('../../schemas/data/*.json', { eager: true, i
 const schemas = Object.values(schemaFiles);
 const data = Object.fromEntries(Object.entries(dataFiles).map(([p, d]) => [p.split('/').pop().replace(/\.json$/, ''), d]));
 
+// fingerprint of the bundled schemas and demo data: a stored sandbox from an older release is dropped, not mixed in
+const BUILD = (() => {
+  let h = 0x811c9dc5;
+  for (const c of JSON.stringify([schemas, data])) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return h.toString(16);
+})();
+
 const sha256 = async (bytes) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -39,7 +46,7 @@ let ready = (async () => {
   const backend = fresh();
   try {
     const snap = await idb('readonly', (s) => s.get(KEY));
-    if (snap) backend.restore(snap);
+    if (snap?.build === BUILD) backend.restore(snap.state);
   } catch { /* private mode or storage blocked: the sandbox still works, it just forgets on reload */ }
   return backend;
 })();
@@ -47,7 +54,7 @@ let ready = (async () => {
 let saveTimer = null;
 function persist(backend) {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { idb('readwrite', (s) => s.put(backend.snapshot(), KEY)).catch(() => {}); }, 500);
+  saveTimer = setTimeout(() => { idb('readwrite', (s) => s.put({ build: BUILD, state: backend.snapshot() }, KEY)).catch(() => {}); }, 500);
 }
 
 const ports = new Set();

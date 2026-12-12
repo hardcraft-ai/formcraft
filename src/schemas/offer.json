@@ -1,0 +1,366 @@
+{
+  "name": "offer",
+  "order": 2,
+  "title": {
+    "en": "Offer",
+    "fi": "Tarjous"
+  },
+  "description": {
+    "en": "Demo form for the offer table",
+    "fi": "Esimerkkilomake taululle offer"
+  },
+  "source": {
+    "schema": "demo",
+    "table": "offer",
+    "key": [
+      "org",
+      "part",
+      "seller",
+      "code"
+    ],
+    "context": "org",
+    "system": [
+      "version",
+      "changed",
+      "who"
+    ]
+  },
+  "sections": [
+    {
+      "title": {
+        "en": "Key",
+        "fi": "Avain"
+      },
+      "fields": [
+        {
+          "name": "part",
+          "label": {
+            "en": "Part",
+            "fi": "Osa"
+          },
+          "type": "reference",
+          "required": true,
+          "width": 30,
+          "reference": {
+            "table": "part",
+            "key": [
+              "org",
+              "id"
+            ],
+            "map": {
+              "org": "org",
+              "part": "id"
+            },
+            "display": "{id}  {mpn}",
+            "detail": "{maker} · {description}",
+            "columns": [
+              {
+                "name": "id",
+                "label": {
+                  "en": "ID",
+                  "fi": "Tunnus"
+                }
+              },
+              {
+                "name": "mpn",
+                "label": {
+                  "en": "MPN",
+                  "fi": "MPN"
+                }
+              },
+              {
+                "name": "maker",
+                "label": {
+                  "en": "Maker",
+                  "fi": "Valmistaja"
+                }
+              },
+              {
+                "name": "description",
+                "label": {
+                  "en": "Description",
+                  "fi": "Kuvaus"
+                },
+                "width": 40
+              }
+            ]
+          }
+        },
+        {
+          "name": "seller",
+          "label": {
+            "en": "Seller",
+            "fi": "Myyjä"
+          },
+          "type": "buttons",
+          "required": true,
+          "options": [
+            "parts-depot",
+            "bolt-and-board",
+            "chipyard"
+          ]
+        },
+        {
+          "name": "code",
+          "label": {
+            "en": "Order code",
+            "fi": "Tilauskoodi"
+          },
+          "type": "text",
+          "required": true,
+          "width": 27
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Details",
+        "fi": "Tiedot"
+      },
+      "fields": [
+        {
+          "name": "rank",
+          "label": {
+            "en": "Rank",
+            "fi": "Järjestys"
+          },
+          "type": "number",
+          "width": 8,
+          "integer": true
+        },
+        {
+          "name": "url",
+          "label": {
+            "en": "Link",
+            "fi": "Linkki"
+          },
+          "type": "link",
+          "width": 48,
+          "newLine": true
+        },
+        {
+          "name": "currency",
+          "label": {
+            "en": "Currency",
+            "fi": "Valuutta"
+          },
+          "type": "text",
+          "width": 8,
+          "pattern": "^[A-Z]{3}$"
+        },
+        {
+          "name": "moq",
+          "label": {
+            "en": "MOQ",
+            "fi": "MOQ"
+          },
+          "type": "number",
+          "width": 8,
+          "min": 0,
+          "integer": true
+        },
+        {
+          "name": "stock",
+          "label": {
+            "en": "Stock",
+            "fi": "Saldo"
+          },
+          "type": "number",
+          "width": 8,
+          "min": 0,
+          "integer": true
+        },
+        {
+          "name": "packaging",
+          "label": {
+            "en": "Packaging",
+            "fi": "Pakkaus"
+          },
+          "type": "text",
+          "width": 27
+        },
+        {
+          "name": "lead_days",
+          "label": {
+            "en": "Lead time (days)",
+            "fi": "Toimitusaika (vrk)"
+          },
+          "type": "number",
+          "width": 8,
+          "min": 0,
+          "integer": true
+        },
+        {
+          "name": "lifecycle",
+          "label": {
+            "en": "Lifecycle",
+            "fi": "Elinkaari"
+          },
+          "type": "select",
+          "width": 24,
+          "options": [
+            "Active",
+            "Discontinued",
+            "End of Life",
+            "Last Time Buy",
+            "Not For New Designs",
+            "Not Recommended for New Designs",
+            "Obsolete",
+            "Restricted Availability"
+          ]
+        },
+        {
+          "name": "last_buy",
+          "label": {
+            "en": "Last order",
+            "fi": "Viimeinen tilaus"
+          },
+          "type": "date",
+          "width": 10
+        },
+        {
+          "name": "basic",
+          "label": {
+            "en": "Basic part",
+            "fi": "Perusosa"
+          },
+          "type": "toggle"
+        },
+        {
+          "name": "replacement",
+          "label": {
+            "en": "Replacement",
+            "fi": "Korvaava"
+          },
+          "type": "text",
+          "width": 21
+        },
+        {
+          "name": "not_normally_stocked",
+          "label": {
+            "en": "Not normally stocked",
+            "fi": "Ei normaalisti varastossa"
+          },
+          "type": "toggle"
+        },
+        {
+          "name": "rohs",
+          "label": {
+            "en": "RoHS",
+            "fi": "RoHS"
+          },
+          "type": "text",
+          "width": 29
+        },
+        {
+          "name": "reach",
+          "label": {
+            "en": "REACH",
+            "fi": "REACH"
+          },
+          "type": "text",
+          "width": 18
+        },
+        {
+          "name": "msl",
+          "label": {
+            "en": "MSL",
+            "fi": "MSL"
+          },
+          "type": "text",
+          "width": 15
+        },
+        {
+          "name": "eccn",
+          "label": {
+            "en": "ECCN",
+            "fi": "ECCN"
+          },
+          "type": "text",
+          "width": 9
+        },
+        {
+          "name": "hts",
+          "label": {
+            "en": "HTS",
+            "fi": "HTS"
+          },
+          "type": "text",
+          "width": 14
+        },
+        {
+          "name": "origin",
+          "label": {
+            "en": "Country of origin",
+            "fi": "Alkuperämaa"
+          },
+          "type": "text",
+          "width": 13
+        },
+        {
+          "name": "seen",
+          "label": {
+            "en": "Seen",
+            "fi": "Nähty"
+          },
+          "type": "date",
+          "width": 10
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Price breaks",
+        "fi": "Hintaportaat"
+      },
+      "fields": [
+        {
+          "name": "offer_break",
+          "label": {
+            "en": "Price breaks",
+            "fi": "Hintaportaat"
+          },
+          "type": "rows",
+          "newLine": true,
+          "source": {
+            "table": "offer_break",
+            "key": [
+              "org",
+              "part",
+              "seller",
+              "code"
+            ],
+            "rowKey": [
+              "qty"
+            ]
+          },
+          "columns": [
+            {
+              "name": "qty",
+              "label": {
+                "en": "Quantity",
+                "fi": "Määrä"
+              },
+              "type": "number",
+              "required": true,
+              "width": 8,
+              "min": 1,
+              "integer": true
+            },
+            {
+              "name": "price",
+              "label": {
+                "en": "Price",
+                "fi": "Hinta"
+              },
+              "type": "number",
+              "required": true,
+              "width": 10,
+              "min": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

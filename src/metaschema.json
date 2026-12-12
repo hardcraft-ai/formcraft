@@ -1,0 +1,82 @@
+{
+  "name": "field",
+  "title": { "en": "Field definition", "fi": "Kentän määritys" },
+  "description": { "en": "FormCraft's own schema for a field: the editor draws this form with the same machinery as any other.", "fi": "FormCraftin oma skeema kentälle: muokkain piirtää tämän lomakkeen samalla koneistolla kuin muutkin." },
+  "sections": [
+    {
+      "title": { "en": "Field", "fi": "Kenttä" },
+      "fields": [
+        { "name": "label", "label": { "en": "Label", "fi": "Otsikko" }, "type": "text", "width": 28, "required": true, "help": { "en": "Shown to the user", "fi": "Näkyy käyttäjälle" } },
+        { "name": "name", "label": { "en": "Name", "fi": "Tunnus" }, "type": "text", "width": 16, "required": true,
+          "pattern": "^[a-z_][a-z0-9_]*$", "patternMessage": { "en": "Lower-case letters a–z, digits and _", "fi": "Pienet kirjaimet a–z, numerot ja _" }, "help": { "en": "Record key, e.g. mpn", "fi": "Tietueen avain, esim. mpn" } },
+        { "name": "type", "label": { "en": "Type", "fi": "Tyyppi" }, "type": "select", "width": 10, "required": true, "newLine": true,
+          "options": ["text", "textarea", "number", "quantity", "select", "buttons", "toggle", "date", "link", "reference", "rows", "image", "file"] },
+        { "name": "required", "label": { "en": "Required", "fi": "Pakollinen" }, "type": "toggle" },
+        { "name": "newLine", "label": { "en": "Starts a line", "fi": "Aloittaa rivin" }, "type": "toggle" }
+      ]
+    },
+    {
+      "title": { "en": "Size and help", "fi": "Koko ja ohje" },
+      "fields": [
+        { "name": "width", "label": { "en": "Width", "fi": "Leveys" }, "type": "number", "unit": { "en": "chars", "fi": "merkkiä" }, "width": 4, "min": 1, "max": 120, "integer": true,
+          "showIf": { "type": ["text", "textarea", "number", "quantity", "select", "date", "link", "reference"] } },
+        { "name": "lines", "label": { "en": "Lines", "fi": "Rivejä" }, "type": "number", "width": 3, "min": 1, "max": 30, "integer": true,
+          "showIf": { "type": ["textarea"] } },
+        { "name": "help", "label": { "en": "Help text", "fi": "Ohjeteksti" }, "type": "text", "width": 44, "newLine": true }
+      ]
+    },
+    {
+      "title": { "en": "Values", "fi": "Arvot" },
+      "fields": [
+        { "name": "options", "label": { "en": "Options", "fi": "Vaihtoehdot" }, "type": "rows",
+          "columns": [{ "name": "value", "label": { "en": "Value", "fi": "Arvo" }, "type": "text", "width": 22, "required": true }],
+          "showIf": { "type": ["select", "buttons"] }, "help": { "en": "In order; with the buttons type the digits 1–9 choose", "fi": "Järjestyksessä; napit-tyypillä numerot 1–9 valitsevat" } },
+        { "name": "list", "label": { "en": "Or a list", "fi": "Tai luettelo" }, "type": "select", "width": 14, "optionsFrom": "lists",
+          "showIf": { "type": ["select"] }, "help": { "en": "A long, shared list (the schema's lists)", "fi": "Pitkä, yhteinen lista (skeeman luettelot)" } },
+        { "name": "free", "label": { "en": "New values allowed", "fi": "Uusi arvo sallittu" }, "type": "toggle", "showIf": { "type": ["select"] } },
+        { "name": "unit", "label": { "en": "Unit", "fi": "Yksikkö" }, "type": "text", "width": 6, "showIf": { "type": ["number", "quantity"] }, "help": { "en": "E.g. Ω, F, mm", "fi": "Esim. Ω, F, mm" } },
+        { "name": "min", "label": { "en": "Minimum", "fi": "Pienin" }, "type": "quantity", "width": 8, "showIf": { "type": ["number", "quantity"] }, "help": { "en": "E.g. 0, 1n, 10k", "fi": "Esim. 0, 1n, 10k" } },
+        { "name": "max", "label": { "en": "Maximum", "fi": "Suurin" }, "type": "quantity", "width": 8, "showIf": { "type": ["number", "quantity"] } },
+        { "name": "integer", "label": { "en": "Integer", "fi": "Kokonaisluku" }, "type": "toggle", "showIf": { "type": ["number"] } },
+        { "name": "pattern", "label": { "en": "Format (regular expression)", "fi": "Muoto (säännöllinen lauseke)" }, "type": "text", "width": 30, "regex": true, "newLine": true,
+          "showIf": { "type": ["text"] }, "help": { "en": "E.g. ^[A-Z0-9-]+$", "fi": "Esim. ^[A-Z0-9-]+$" } },
+        { "name": "patternMessage", "label": { "en": "Message when the format fails", "fi": "Virheilmoitus muodolle" }, "type": "text", "width": 36, "showIf": { "type": ["text"] } },
+        { "name": "maxLength", "label": { "en": "Maximum length", "fi": "Enimmäispituus" }, "type": "number", "width": 5, "min": 1, "integer": true,
+          "showIf": { "type": ["text", "textarea"] } }
+      ]
+    },
+    {
+      "title": { "en": "Visibility", "fi": "Näkyvyys" },
+      "fields": [
+        { "name": "showField", "label": { "en": "Show only when field", "fi": "Näytä vain kun kenttä" }, "type": "select", "width": 16, "optionsFrom": "fields",
+          "help": { "en": "Empty = always shown", "fi": "Tyhjä = näkyy aina" } },
+        { "name": "showValues", "label": { "en": "has one of the values", "fi": "on jokin arvoista" }, "type": "rows",
+          "columns": [{ "name": "value", "label": { "en": "Value", "fi": "Arvo" }, "type": "text", "width": 18, "required": true }] }
+      ]
+    },
+    {
+      "title": { "en": "Further definition", "fi": "Lisämääritys" },
+      "fields": [
+        { "name": "extra", "label": { "en": "Columns / reference (JSON)", "fi": "Sarakkeet / viittaus (JSON)" }, "type": "textarea", "width": 64, "lines": 8, "json": true,
+          "showIf": { "type": ["reference", "rows"] }, "help": { "en": "Rows: a columns array. Reference: table, key, display, columns.", "fi": "Rivit: sarakkeet-taulukko. Viittaus: taulu, avain, näyttö, sarakkeet." } }
+      ]
+    }
+  ],
+  "section": {
+    "name": "section",
+    "title": { "en": "Section definition", "fi": "Osion määritys" },
+    "sections": [
+      { "title": { "en": "Section", "fi": "Osio" }, "fields": [{ "name": "title", "label": { "en": "Title", "fi": "Otsikko" }, "type": "text", "width": 30, "required": true }] }
+    ]
+  },
+  "form": {
+    "name": "form",
+    "title": { "en": "Form definition", "fi": "Lomakkeen määritys" },
+    "sections": [
+      { "title": { "en": "Form", "fi": "Lomake" }, "fields": [
+        { "name": "title", "label": { "en": "Title", "fi": "Otsikko" }, "type": "text", "width": 30, "required": true },
+        { "name": "description", "label": { "en": "Description", "fi": "Kuvaus" }, "type": "textarea", "width": 60, "lines": 2, "newLine": true }
+      ] }
+    ]
+  }
+}

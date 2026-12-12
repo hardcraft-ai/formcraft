@@ -1,0 +1,88 @@
+# FormCraft
+
+Schema-driven, keyboard-first forms and tables for any backend.
+
+FormCraft draws a form and a data table in the browser from a JSON schema: field types, widths in characters, required
+fields, checks, help texts, conditional visibility, sections, child rows, references to other tables, images and file
+attachments. Several people can edit the same record at once: saves are locked per field, so only a field two people
+changed differently becomes a conflict, and everyone sees who is on which field.
+
+The backend is yours. FormCraft speaks a small contract (HTTP + SSE, or WebSocket) and ships three backends: an
+in-memory reference, PostgreSQL, and a sandbox that runs entirely in the browser.
+
+## Quick start
+
+    npm install
+    npm run dev          # http://localhost:5173 with the in-memory backend and fictional demo data
+
+Other ways to run it:
+
+| | command |
+|---|---|
+| standalone server | `npm run build && node server/http.mjs --dist dist [--ws] [--port 5191]` |
+| PostgreSQL in development | `FC_BACKEND=server/postgres.mjs FC_DATABASE_URL=postgres://… npm run dev` |
+| sandbox (no server) | `npm run build:sandbox` and serve `dist-sandbox/` as static files |
+| WebSocket transport | `VITE_FC_TRANSPORT=ws npm run build` + `node server/http.mjs --ws --dist dist` |
+
+The bundled servers have **no authentication**: run them on localhost, or behind your own gateway (see Security).
+
+## Backends
+
+A backend is a module with `ROUTES`, `query(route, params)` and `save(form, body, who)`; the transports in `server/` turn
+it into an API. The full contract is [skill/formcraft-backend/contract.md](skill/formcraft-backend/contract.md), and
+[skill/formcraft-backend/SKILL.md](skill/formcraft-backend/SKILL.md) is a guide for an AI assistant (or a person)
+deciding whether FormCraft fits a project and building its backend.
+
+- `server/memory-core.js` - the whole contract in memory, pure JavaScript (Node and browser). The template for your own.
+- `server/memory.mjs` - loads schemas and data files for Node (`FC_SCHEMAS`, `FC_DATA`, `FC_CONTEXT`).
+- `server/postgres.mjs` - PostgreSQL (`FC_DATABASE_URL`, `FC_PG_SCHEMA`, `FC_PG_WHO_SETTING`, `FC_PG_VERSION_COLUMN`).
+- `tools/schema-from-db.mjs` - a default schema (and data file) from PostgreSQL tables; `tools/attachments.sql` - tables for images and files.
+- `tools/conformance.mjs` - the contract test: `--self` runs it against the memory backend, `--base URL --form F --write` against yours.
+
+## Schema
+
+```json
+{ "name": "part", "order": 1, "title": { "en": "Part", "fi": "Osa" },
+  "source": { "table": "part", "key": ["org", "id"], "context": "org" },
+  "sections": [
+    { "title": "Details", "fields": [
+      { "name": "mpn", "label": "MPN", "type": "text", "required": true, "width": 21 },
+      { "name": "lifecycle", "label": { "en": "Lifecycle", "fi": "Elinkaari" }, "type": "select", "options": ["Active", "Obsolete"] }
+    ] }
+  ] }
+```
+
+Field types: `text`, `textarea`, `number`, `quantity` (SI prefixes: `4k7`, `100n`), `select`, `buttons`, `toggle`,
+`date`, `link`, `reference`, `rows`, `image`, `file`. Common properties: `required`, `width`, `lines`, `newLine`, `help`,
+`options`, `unit`, `min`, `max`, `integer`, `pattern`, `patternMessage`, `maxLength`, `showIf`. `src/metaschema.json`
+describes every property, and the app's Schema tab edits schemas with FormCraft itself. Demo schemas: `src/schemas/`;
+demo data (fictional) is made by `npm run demo-data`.
+
+## Keyboard
+
+- Form: Enter / Shift+Enter next and previous field, Esc restores a field, Ctrl+Enter or ⌘S saves; select lists by
+  typing, button rows by number or first letter, toggles with Space.
+- Table (Alt+T): arrows, PgUp/PgDn, Home/End, Enter opens the record, Space selects, ⌘C copies as TSV, `/` searches,
+  Alt+F goes to the column filters (`10..50`, `>=5`, `2026-11`, `=` empty, `*` not empty).
+- Alt+PageUp / Alt+PageDown browse records of the same result; Alt+S opens the schema editor; Alt+1…9 picks a skin.
+- In a conflict: Alt+O takes the other value, Alt+P keeps yours.
+
+## Languages
+
+English and Finnish (EN | FI in the header; the default follows the browser). Dictionaries are `src/i18n/*.en.js` and
+`*.fi.js`; schema labels may be a string or `{ "en": …, "fi": … }`. `npm test` checks that the dictionaries have the
+same keys. A new language is a new pair of dictionary files plus an entry in `LANGS` (`src/lib/i18n.js`).
+
+## Security
+
+- Values from the client are always bound parameters, never SQL text; numbers are clamped; LIKE patterns escape `%` and `_`.
+- Table and column names come only from the schema files and are quoted; unknown filter and sort fields are ignored.
+- `search` and `fetch` read only tables of reference fields, and only their columns.
+- The context (organisation, tenant) of a new record comes from the server, never from the client.
+- **The bundled servers do not authenticate.** Put them behind a gateway that signs users in, authorises each route
+  (readers: read routes; editors: also `save` and `upload`) and passes the signed-in user as the writer.
+
+## Licence
+
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Dependencies are fetched from npm when the project is
+built; `npm sbom --sbom-format spdx` lists their exact versions.

@@ -1,0 +1,514 @@
+{
+  "name": "part",
+  "order": 1,
+  "title": {
+    "en": "Part",
+    "fi": "Osa"
+  },
+  "description": {
+    "en": "Demo form for the part table",
+    "fi": "Esimerkkilomake taululle part"
+  },
+  "source": {
+    "schema": "demo",
+    "table": "part",
+    "key": [
+      "org",
+      "id"
+    ],
+    "context": "org",
+    "system": [
+      "version",
+      "changed",
+      "who"
+    ]
+  },
+  "sections": [
+    {
+      "title": {
+        "en": "Key",
+        "fi": "Avain"
+      },
+      "fields": [
+        {
+          "name": "id",
+          "label": {
+            "en": "ID",
+            "fi": "Tunnus"
+          },
+          "type": "text",
+          "required": true,
+          "width": 8,
+          "pattern": "^P[0-9]{4,}$"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Details",
+        "fi": "Tiedot"
+      },
+      "fields": [
+        {
+          "name": "mpn",
+          "label": {
+            "en": "MPN",
+            "fi": "MPN"
+          },
+          "type": "text",
+          "required": true,
+          "width": 21
+        },
+        {
+          "name": "maker",
+          "label": {
+            "en": "Maker",
+            "fi": "Valmistaja"
+          },
+          "type": "text",
+          "width": 33
+        },
+        {
+          "name": "description",
+          "label": {
+            "en": "Description",
+            "fi": "Kuvaus"
+          },
+          "type": "textarea",
+          "width": 64,
+          "newLine": true,
+          "lines": 2
+        },
+        {
+          "name": "category",
+          "label": {
+            "en": "Category",
+            "fi": "Kategoria"
+          },
+          "type": "text",
+          "width": 22
+        },
+        {
+          "name": "package",
+          "label": {
+            "en": "Package",
+            "fi": "Kotelo"
+          },
+          "type": "text",
+          "width": 20
+        },
+        {
+          "name": "lifecycle",
+          "label": {
+            "en": "Lifecycle",
+            "fi": "Elinkaari"
+          },
+          "type": "select",
+          "width": 24,
+          "options": [
+            "Active",
+            "Discontinued",
+            "End of Life",
+            "Last Time Buy",
+            "Not For New Designs",
+            "Not Recommended for New Designs",
+            "Obsolete",
+            "Restricted Availability"
+          ]
+        },
+        {
+          "name": "datasheet",
+          "label": {
+            "en": "Datasheet",
+            "fi": "Datalehti"
+          },
+          "type": "link",
+          "width": 48,
+          "newLine": true
+        },
+        {
+          "name": "preferred",
+          "label": {
+            "en": "Preferred",
+            "fi": "Suositeltu"
+          },
+          "type": "toggle"
+        },
+        {
+          "name": "generic",
+          "label": {
+            "en": "Generic",
+            "fi": "Geneerinen"
+          },
+          "type": "toggle"
+        },
+        {
+          "name": "note",
+          "label": {
+            "en": "Note",
+            "fi": "Muistiinpano"
+          },
+          "type": "textarea",
+          "width": 64,
+          "newLine": true,
+          "lines": 2
+        },
+        {
+          "name": "added",
+          "label": {
+            "en": "Added",
+            "fi": "Lisätty"
+          },
+          "type": "date",
+          "width": 10
+        },
+        {
+          "name": "rev",
+          "label": {
+            "en": "Revision",
+            "fi": "Revisio"
+          },
+          "type": "number",
+          "width": 8,
+          "min": 1,
+          "integer": true
+        },
+        {
+          "name": "footprint",
+          "label": {
+            "en": "Footprint",
+            "fi": "Footprint"
+          },
+          "type": "text",
+          "width": 33
+        },
+        {
+          "name": "symbol",
+          "label": {
+            "en": "Symbol",
+            "fi": "Symboli"
+          },
+          "type": "text",
+          "width": 20
+        },
+        {
+          "name": "rohs",
+          "label": {
+            "en": "RoHS",
+            "fi": "RoHS"
+          },
+          "type": "text",
+          "width": 29
+        },
+        {
+          "name": "reach",
+          "label": {
+            "en": "REACH",
+            "fi": "REACH"
+          },
+          "type": "text",
+          "width": 18
+        },
+        {
+          "name": "msl",
+          "label": {
+            "en": "MSL",
+            "fi": "MSL"
+          },
+          "type": "text",
+          "width": 15
+        },
+        {
+          "name": "eccn",
+          "label": {
+            "en": "ECCN",
+            "fi": "ECCN"
+          },
+          "type": "text",
+          "width": 9
+        },
+        {
+          "name": "hts",
+          "label": {
+            "en": "HTS",
+            "fi": "HTS"
+          },
+          "type": "text",
+          "width": 14
+        },
+        {
+          "name": "origin",
+          "label": {
+            "en": "Country of origin",
+            "fi": "Alkuperämaa"
+          },
+          "type": "text",
+          "width": 13
+        },
+        {
+          "name": "image",
+          "label": {
+            "en": "Image",
+            "fi": "Kuva"
+          },
+          "type": "image",
+          "newLine": true,
+          "source": {
+            "table": "part_image",
+            "key": [
+              "org",
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "part_file",
+          "label": {
+            "en": "Attachment",
+            "fi": "Liite"
+          },
+          "type": "file",
+          "newLine": true,
+          "max": 50,
+          "types": [
+            "zip",
+            "csv"
+          ],
+          "help": {
+            "en": "For example the maker's CAD package (zip) or a measurement table (csv)",
+            "fi": "Esim. valmistajan CAD-paketti (zip) tai mittaustaulukko (csv)"
+          },
+          "source": {
+            "table": "part_file",
+            "key": [
+              "org",
+              "id"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Links",
+        "fi": "Linkit"
+      },
+      "fields": [
+        {
+          "name": "part_link",
+          "label": {
+            "en": "Links",
+            "fi": "Linkit"
+          },
+          "type": "rows",
+          "newLine": true,
+          "source": {
+            "table": "part_link",
+            "key": [
+              "org",
+              "part"
+            ],
+            "rowKey": [
+              "n"
+            ]
+          },
+          "columns": [
+            {
+              "name": "n",
+              "label": {
+                "en": "No.",
+                "fi": "Nro"
+              },
+              "type": "number",
+              "required": true,
+              "width": 8,
+              "min": 1,
+              "integer": true
+            },
+            {
+              "name": "url",
+              "label": {
+                "en": "Link",
+                "fi": "Linkki"
+              },
+              "type": "link",
+              "required": true,
+              "width": 36,
+              "pattern": "^https?://"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Alternates",
+        "fi": "Vaihtoehdot"
+      },
+      "fields": [
+        {
+          "name": "alternate",
+          "label": {
+            "en": "Alternates",
+            "fi": "Vaihtoehdot"
+          },
+          "type": "rows",
+          "newLine": true,
+          "source": {
+            "table": "alternate",
+            "key": [
+              "org",
+              "part"
+            ],
+            "rowKey": [
+              "mpn"
+            ]
+          },
+          "columns": [
+            {
+              "name": "mpn",
+              "label": {
+                "en": "MPN",
+                "fi": "MPN"
+              },
+              "type": "text",
+              "required": true,
+              "width": 15
+            },
+            {
+              "name": "kind",
+              "label": {
+                "en": "Kind",
+                "fi": "Laji"
+              },
+              "type": "buttons",
+              "options": [
+                "drop-in",
+                "equal",
+                "functional",
+                "pin-compatible"
+              ]
+            },
+            {
+              "name": "differs",
+              "label": {
+                "en": "Differs",
+                "fi": "Eroaa"
+              },
+              "type": "text",
+              "width": 24
+            },
+            {
+              "name": "note",
+              "label": {
+                "en": "Note",
+                "fi": "Muistiinpano"
+              },
+              "type": "text",
+              "width": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Revisions",
+        "fi": "Revisiot"
+      },
+      "fields": [
+        {
+          "name": "part_rev",
+          "label": {
+            "en": "Revisions",
+            "fi": "Revisiot"
+          },
+          "type": "rows",
+          "newLine": true,
+          "source": {
+            "table": "part_rev",
+            "key": [
+              "org",
+              "part"
+            ],
+            "rowKey": [
+              "rev"
+            ]
+          },
+          "columns": [
+            {
+              "name": "rev",
+              "label": {
+                "en": "Revision",
+                "fi": "Revisio"
+              },
+              "type": "number",
+              "required": true,
+              "width": 8,
+              "min": 1,
+              "integer": true
+            },
+            {
+              "name": "at",
+              "label": {
+                "en": "Date",
+                "fi": "Päivä"
+              },
+              "type": "date",
+              "required": true,
+              "width": 10
+            },
+            {
+              "name": "what",
+              "label": {
+                "en": "What",
+                "fi": "Mitä"
+              },
+              "type": "text",
+              "required": true,
+              "width": 24
+            },
+            {
+              "name": "footprint",
+              "label": {
+                "en": "Footprint",
+                "fi": "Footprint"
+              },
+              "type": "text",
+              "width": 24
+            },
+            {
+              "name": "footprint_rev",
+              "label": {
+                "en": "Footprint rev",
+                "fi": "Footprint-rev."
+              },
+              "type": "number",
+              "width": 8,
+              "integer": true
+            },
+            {
+              "name": "symbol",
+              "label": {
+                "en": "Symbol",
+                "fi": "Symboli"
+              },
+              "type": "text",
+              "width": 24
+            },
+            {
+              "name": "symbol_rev",
+              "label": {
+                "en": "Symbol rev",
+                "fi": "Symboli-rev."
+              },
+              "type": "number",
+              "width": 8,
+              "integer": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "formcraft",
+  "version": "0.1.0",
+  "description": "Schema-driven, keyboard-first forms and tables for any backend",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": "github:hardcraft-ai/formcraft",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:sandbox": "VITE_FC_TRANSPORT=sandbox vite build --outDir dist-sandbox",
+    "serve": "node server/http.mjs --dist dist",
+    "demo-data": "node tools/demo-data.mjs",
+    "conformance": "node tools/conformance.mjs",
+    "test": "node tools/check-i18n.mjs && node tools/conformance.mjs --self"
+  },
+  "dependencies": {},
+  "optionalDependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "svelte": "^5.59.1",
+    "vite": "^8.3.8"
+  }
+}

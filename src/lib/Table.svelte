@@ -17,7 +17,8 @@
   const columns = $derived((schema.list?.columns ?? defaultColumns).filter((n) => FIELD[n]));
   const widths = $derived(schema.list?.widths ?? {});
   const density = $derived(schema.list?.density ?? 'normal');
-  const ROW = $derived({ compact: 24, normal: 30, roomy: 38 }[density] ?? 30);
+  // rowHeight: a host page whose cells hold more than a line (the table library) sets the height itself
+  const ROW = $derived(schema.list?.rowHeight ?? { compact: 24, normal: 30, roomy: 38 }[density] ?? 30);
   const width = (n) => widths[n] ?? Math.min(48, Math.max(6, FIELD[n]?.type === 'number' ? 11 : 0, FIELD[n]?.width ?? 12, (label(FIELD[n]?.label)?.length ?? 4) + 3));
   const right = (k) => k?.type === 'number' || k?.type === 'quantity';
 
@@ -245,7 +246,7 @@
 
 <div class="fc-dt" style="--row:{ROW}px">
   <div class="fc-dt-tools">
-    <h1 class="fc-dt-title">{label(schema.title)}</h1>
+    {#if label(schema.title)}<h1 class="fc-dt-title">{label(schema.title)}</h1>{/if}
     <input class="fc-input fc-dt-search" style="--l:32" placeholder={t('table.searchPlaceholder')} bind:this={searchInput}
       bind:value={searchText} oninput={searchChanged} onkeydown={searchKeydown} spellcheck="false" autocomplete="off" />
     {#if filterCount || query.search}<button type="button" class="fc-dt-btn" onclick={clearFilters}>{t('table.clear', { n: filterCount + (query.search ? 1 : 0) })}</button>{/if}
@@ -280,7 +281,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="fc-dt-area" bind:this={area} tabindex="0" role="grid" aria-rowcount={matched} aria-label={label(schema.title)}
     onscroll={() => (scroll = area.scrollTop)} onkeydown={keydown}>
-    <div class="fc-dt-body" style="--columns: 3.2em {columns.map((n) => `${width(n)}ch`).join(' ')} 1fr">
+    <div class="fc-dt-body" class:fc-dt-fill={schema.list?.fill} style="--columns: 3.2em {schema.list?.fill ? columns.map((n) => `minmax(${Math.min(width(n), 10)}ch, ${width(n)}fr)`).join(' ') + ' 0' : `${columns.map((n) => `${width(n)}ch`).join(' ')} 1fr`}">
       <div class="fc-dt-heads" role="row">
         <span class="fc-dt-cell fc-dt-num" role="columnheader"></span>
         {#each columns as n}
@@ -321,7 +322,9 @@
             {#if r}
               {#each columns as n}
                 {@const k = FIELD[n]}
-                <span class="fc-dt-cell" class:fc-right={right(k)} class:fc-dt-id={idColumns.includes(n)} role="gridcell" title={shown(k, r[n])}>{shown(k, r[n])}</span>
+                <!-- render: the table library's own cell HTML (the host page's code, never data from the backend) -->
+                <span class="fc-dt-cell {k.cls ?? ''}" class:fc-right={right(k)} class:fc-dt-id={idColumns.includes(n)} class:fc-dt-html={k.render} role="gridcell"
+                  title={k.render ? (r._text?.[n] ?? '') : shown(k, r[n])}>{#if k.render}{@html k.render(r._src)}{:else}{shown(k, r[n])}{/if}</span>
               {/each}
             {:else}
               <span class="fc-dt-cell fc-dt-loading" style="grid-column: 2 / -1">…</span>

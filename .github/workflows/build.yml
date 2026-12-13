@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0
+# Check FormCraft on every push; release the table library by hand.
+#
+#   gh workflow run build.yml --ref BRANCH                      # check a branch
+#   gh workflow run build.yml --ref main -f release=vX.Y.Z      # check main and release it
+#
+# A release is made from main in the one run that checks it. The tag is made by the run itself once the
+# checks have passed, so a run that fails leaves no tag behind and the same version is tried again.
+# The release holds the table library for other pages (formcraft-table.js and .css), the licence texts
+# and SHA256SUMS; a page that fetches the library pins the version and checks the sums.
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release this version (vX.Y.Z, the version in package.json); empty for a check only'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  RELEASE: ${{ inputs.release }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the release asked for is the version of this commit of main, and is not there yet
+        if: inputs.release != ''
+        run: |
+          v="$(node -p 'require("./package.json").version')"
+          [ "$RELEASE" = "v$v" ] || { echo "asked for $RELEASE, the code says v$v"; exit 1; }
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "a release is made from main, not from $GITHUB_REF"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE" >/dev/null; then echo "the tag $RELEASE is there already"; exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:sandbox
+      - run: npm run build:lib
+      - name: pack the library
+        run: |
+          mkdir rel
+          cp dist-lib/formcraft-table.js dist-lib/formcraft-table.css rel/
+          cp LICENSE rel/LICENSE
+          cp NOTICE rel/NOTICE
+          cp node_modules/svelte/LICENSE.md rel/svelte-LICENSE.md
+          (cd rel && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: rel/*
+
+  release:
+    if: inputs.release != ''
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: rel
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev="$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)"
+          {
+            echo "The data table as a library for any page: \`formcraft-table.js\` (an ES module) and \`formcraft-table.css\`."
+            echo "Pin the version and check the files against SHA256SUMS. See the README, \"The table in your own page\"."
+            if [ -n "$prev" ]; then
+              echo
+              echo "## Changes since $prev"
+              echo
+              git log --no-merges --pretty='- %s' "$prev..HEAD"
+            fi
+          } > notes.md
+          # The tag is made here, on the commit that was checked. A tag pushed with the run's own
+          # token starts no run of its own.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "FormCraft ${TAG#v}" "$GITHUB_SHA"
+          git push origin "$TAG"
+          gh release create "$TAG" rel/* --title "FormCraft $TAG" --notes-file notes.md --verify-tag

@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The table library on someone else's page: the page's font, its colours through --fc-* (neutral defaults). */
+.fc-embed {
+  --text: var(--fc-text, currentColor);
+  --muted: var(--fc-muted, #6b7280);
+  --panel: var(--fc-panel, transparent);
+  --bg: var(--fc-input-bg, transparent);
+  --border: var(--fc-line, rgba(128, 128, 140, .35));
+  --primary: var(--fc-accent, #2563eb);
+  --primary-text: var(--fc-accent-text, #fff);
+  --input-radius: var(--fc-radius, 6px);
+  color: var(--text);
+  height: 100%;
+}
+.fc-embed .fc-dt { height: 100%; padding: 0; }
+.fc-embed .fc-dt-html { white-space: normal; line-height: 1.25; }
+.fc-embed .fc-dt-html > * { max-width: 100%; }

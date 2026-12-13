@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:sandbox": "VITE_FC_TRANSPORT=sandbox vite build --outDir dist-sandbox",
+    "build:lib": "vite build --config vite.lib.config.js",
     "serve": "node server/http.mjs --dist dist",
     "demo-data": "node tools/demo-data.mjs",
     "conformance": "node tools/conformance.mjs",

@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The data table (Table.svelte): shared by the app (with styles.css and its skins) and the table library (src/embed/). */
+.fc-dt { --highlight: var(--primary); --highlight-text: var(--primary-text); --corner: var(--input-radius); display: flex; flex-direction: column; height: calc(100vh - 56px); padding: 12px 16px 0; box-sizing: border-box; gap: 8px; }
+.fc-dt-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc-dt-title { font-size: 20px; margin: 0 12px 0 0; }
+.fc-dt-spacer { flex: 1; }
+.fc-dt-group { display: inline-flex; }
+.fc-dt-group .fc-dt-btn { border-radius: 0; margin-left: -1px; }
+.fc-dt-group .fc-dt-btn:first-child { border-radius: var(--corner, 6px) 0 0 var(--corner, 6px); }
+.fc-dt-group .fc-dt-btn:last-child { border-radius: 0 var(--corner, 6px) var(--corner, 6px) 0; }
+.fc-dt-btn { font: inherit; font-size: 13px; padding: 4px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--border, rgba(128,128,140,.4)); border-radius: var(--corner, 6px); cursor: pointer; }
+.fc-dt-btn.selected { background: var(--highlight); color: var(--highlight-text, #fff); border-color: var(--highlight); }
+.fc-dt-picker { position: relative; }
+.fc-dt-picker-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; background: var(--panel); border: 1px solid var(--border, rgba(128,128,140,.4));
+  border-radius: var(--corner, 6px); box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 8px 10px; max-height: 60vh; overflow: auto; min-width: 260px; display: flex; flex-direction: column; gap: 2px; }
+.fc-dt-choice { display: flex; gap: 6px; align-items: center; font-size: 13px; white-space: nowrap; padding: 1px 0; }
+.fc-dt-hint, .fc-dt-muted { color: var(--muted); font-size: 11px; margin: 0 0 4px; }
+.fc-dt-area { flex: 1; overflow: auto; position: relative; background: var(--panel); border: 1px solid var(--border, rgba(128,128,140,.35)); border-radius: var(--corner, 6px); outline: none; }
+.fc-dt-area:focus-visible { box-shadow: 0 0 0 2px var(--highlight); }
+.fc-dt-body { min-width: max-content; font-size: 13px; }
+.fc-dt-body.fc-dt-fill { min-width: min(100%, var(--fill-min, 60rem)); }
+.fc-dt-heads { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: var(--columns); background: var(--panel); border-bottom: 1px solid var(--border, rgba(128,128,140,.35)); }
+.fc-dt-space { position: relative; }
+.fc-dt-row { position: absolute; left: 0; right: 0; height: var(--row); display: grid; grid-template-columns: var(--columns); align-items: center; cursor: default; border-bottom: 1px solid rgba(128,128,140,.12); }
+.fc-dt-row:hover { background: rgba(128,128,140,.08); }
+.fc-dt-cell { padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fc-dt-num { color: var(--muted); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; padding-right: 6px; }
+.fc-dt-head { position: relative; font-weight: 600; font-size: 12px; color: var(--muted); padding-top: 6px; padding-bottom: 2px; }
+.fc-dt-head button { all: unset; cursor: pointer; display: block; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.fc-dt-head.fc-right button { text-align: right; }
+.fc-dt-sort { margin-left: 3px; color: var(--highlight); font-size: 10px; }
+.fc-dt-grip { position: absolute; right: 0; top: 4px; bottom: 0; width: 6px; cursor: col-resize; border-right: 1px solid rgba(128,128,140,.25); }
+.fc-dt-grip:hover { border-right: 2px solid var(--highlight); }
+.fc-dt-filtercell { padding: 2px 4px 6px; }
+.fc-dt-filter { width: 100%; box-sizing: border-box; font: inherit; font-size: 12px; padding: 2px 5px; background: var(--bg, transparent); color: var(--text);
+  border: 1px solid rgba(128,128,140,.3); border-radius: 4px; }
+.fc-dt-filter:focus { outline: none; border-color: var(--highlight); }
+.fc-dt-id { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.fc-dt-cursor { background: color-mix(in srgb, var(--highlight) 14%, transparent) !important; box-shadow: inset 3px 0 0 var(--highlight); }
+.fc-dt-selected { background: color-mix(in srgb, var(--highlight) 26%, transparent); }
+.fc-dt-opened .fc-dt-num { color: var(--highlight); font-weight: 700; }
+.fc-dt-loading { color: var(--muted); }
+.fc-dt-empty { padding: 24px; color: var(--muted); }
+.fc-dt-statusbar { display: flex; gap: 14px; align-items: center; font-size: 12px; padding: 4px 2px 8px; flex-wrap: wrap; }
+.fc-dt-statusbar kbd { font-size: 10px; }

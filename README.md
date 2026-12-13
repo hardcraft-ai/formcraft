@@ -94,6 +94,37 @@ Your project needs `vite`, `svelte` and `@sveltejs/vite-plugin-svelte` as dev de
 `call(route, params, { timeout, retries })`, `subscribe(channel, fn)`, `publish(channel, value)` and `user()`, like
 `src/lib/transport/ws.js`; run `node node_modules/formcraft/tools/conformance.mjs --base … --form …` against your backend.
 
+## The table in your own page
+
+The data table is also a small library for a page that has its rows already and no FormCraft backend:
+`npm run build:lib` makes `dist-lib/formcraft-table.js` (an ES module, Svelte included) and `formcraft-table.css`.
+Each release carries the two files with `SHA256SUMS`; pin a version and check the sums when you fetch them.
+
+```js
+import { mountTable } from './formcraft-table.js';   // and <link rel="stylesheet" href="formcraft-table.css">
+
+const table = mountTable(document.querySelector('#list'), {
+  columns: [
+    { key: 'id', label: 'Part', get: (r) => r.id, html: (r) => `<a href="#part/${r.id}">${r.id}</a>` },
+    { key: 'price', label: 'Price', get: (r) => r.price ?? Infinity, text: (r) => r.price ?? '' },
+  ],
+  rows,                        // your objects, as they are
+  rowKey: (r) => r.id,
+  onOpen: (r) => { location.hash = `part/${r.id}`; },   // Enter or double click
+  rowHeight: 36,               // px, for cells with more than one line
+  storageKey: 'parts',         // remembers search, filters, sort, columns and widths in localStorage
+  lang: 'en',
+});
+table.result();                // the rows as filtered and sorted now, e.g. for a CSV export
+table.update({ rows });        // new rows or columns
+```
+
+`get` gives the value to sort and filter by (numbers get range filters such as `10..50`), `text` the text to search
+and copy, `html` what the cell shows (your own markup, escaped by you). Columns share the full width in proportion to
+their text unless `fill: false`; `width` (characters) fixes one. The colours come from the page: set `--fc-text`,
+`--fc-muted`, `--fc-panel`, `--fc-line`, `--fc-accent`, `--fc-accent-text`, `--fc-input-bg` and `--fc-radius` on the
+element or above it, and give the element a height.
+
 ## Languages
 
 English and Finnish (EN | FI in the header; the default follows the browser, or `VITE_FC_LANG` at build time). Backend

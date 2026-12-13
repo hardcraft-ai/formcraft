@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Form schemas bundled with the app (the folder FC_SCHEMAS, default src/schemas: *.json), in the order of their "order" key,
 // then by name.
-// The form is chosen with ?form=<name>; default the first one.
+// The form is chosen with ?form=<name>; default the first one. &key=<JSON key> opens a record on it (App.svelte).
 // Data never comes to the browser in one go: table, form and reference fetch only what they need from the backend.
 import { label } from '../lib/i18n.js';
 

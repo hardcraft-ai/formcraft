@@ -4,7 +4,7 @@
 // tools/schema-from-db.mjs, and the attachment tables with tools/attachments.sql.
 //
 // Configuration (environment):
-//   FC_DATABASE_URL        connection string (else the usual PGHOST, PGUSER, PGPASSWORD, PGDATABASE variables)
+//   FC_DATABASE_URL        connection string, libpq style incl. hostaddr (else PGHOST, PGUSER, PGPASSWORD, PGDATABASE)
 //   FC_PG_SCHEMA           database schema of the tables (default public)
 //   FC_CONTEXT             source.context value for new records (default demo)
 //   FC_PG_WHO_SETTING      session setting your triggers read the writer from, e.g. app.who (default: not set)
@@ -25,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import pg from 'pg';
+import { parse as parseConnection } from 'pg-connection-string';
 import { t } from '../src/lib/i18n.js';
 import { detectMessage, fieldLabel as labelOf } from '../src/lib/messages.js';
 import { KINDS, IMAGE_KINDS, detectContent, detect, kindFromMime } from '../src/lib/fileKinds.js';
@@ -38,10 +39,21 @@ const config = {
   versionColumn: process.env.FC_PG_VERSION_COLUMN ?? 'version',
   schemas: path.resolve(ROOT, process.env.FC_SCHEMAS ?? 'src/schemas'),
 };
+// The connection string as libpq reads it, also its hostaddr: connect to that address, check the TLS certificate against
+// the host name (postgresql://user@db.example.org/app?hostaddr=10.0.0.5&sslmode=verify-full&sslrootcert=ca.pem).
+function connection(url) {
+  if (!url) return {};
+  const u = new URL(url);
+  const hostaddr = u.searchParams.get('hostaddr');
+  if (!hostaddr) return { connectionString: url };
+  u.searchParams.delete('hostaddr');
+  const c = parseConnection(u.href);
+  return { ...c, host: hostaddr, ssl: c.ssl && typeof c.ssl === 'object' ? { ...c.ssl, servername: u.hostname } : c.ssl };
+}
 let pool = null;
 function db() {
   // search_path = the tables' schema, so triggers that name their own tables unqualified (e.g. a history table) work
-  if (!pool) pool = new pg.Pool({ ...(config.url ? { connectionString: config.url } : {}), max: 4,
+  if (!pool) pool = new pg.Pool({ ...connection(config.url), max: 4,
     options: `-c search_path=${id(config.schema)},public` });
   return pool;
 }

@@ -25,7 +25,9 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import pg from 'pg';
-import { KINDS, IMAGE_KINDS, detectContent, detect, detectMessage, kindFromMime } from '../src/lib/fileKinds.js';
+import { t } from '../src/lib/i18n.js';
+import { detectMessage, fieldLabel as labelOf } from '../src/lib/messages.js';
+import { KINDS, IMAGE_KINDS, detectContent, detect, kindFromMime } from '../src/lib/fileKinds.js';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const config = {
@@ -63,7 +65,6 @@ function schemaOf(form) {
 const fieldsOf = (s) => s.sections.flatMap((x) => x.fields);
 const ATTACHMENT = new Set(['image', 'file']); // in their own tables, not on the list
 const listFields = (s) => fieldsOf(s).filter((k) => k.type !== 'rows' && !ATTACHMENT.has(k.type));
-const labelOf = (k) => (typeof k.label === 'object' && k.label ? k.label.en ?? Object.values(k.label)[0] : k.label) ?? k.name;
 
 // --- images and files ---
 const IMAGE_MAX = 25 << 20, FILE_MAX = 100 << 20, THUMB_MAX = 256 << 10, UPLOAD_CHUNK = 512 << 10;
@@ -77,8 +78,8 @@ function pruneUploads() {
 }
 function fromUpload(u) {
   const x = uploads.get(u);
-  if (!x) throw new Error('Upload expired or unknown, send the file again');
-  if (x.parts.filter(Boolean).length !== x.count) throw new Error('Upload is not complete');
+  if (!x) throw new Error(t('server.uploadExpired'));
+  if (x.parts.filter(Boolean).length !== x.count) throw new Error(t('server.uploadIncomplete'));
   return Buffer.concat(x.parts);
 }
 const imageDesc = (r) => (r ? { sha: r.sha256, mime: r.mime, width: r.width, height: r.height, bytes: r.bytes, name: r.name ?? undefined } : undefined);
@@ -197,7 +198,7 @@ async function saveForm(s, body, who) {
     if (config.whoSetting) await c.query('select set_config($1, $2, true)', [config.whoSetting, writer]);
     let key = typeof body.key === 'string' ? JSON.parse(body.key) : body.key;
     const current = key ? await record(c, s, key, true) : null;
-    if (key && !current) throw new Error('The record has been deleted');
+    if (key && !current) throw new Error(t('server.deleted'));
     const accepted = {}, conflicts = {};
     for (const [n, v] of Object.entries(changes)) {
       if (!K[n]) continue;
@@ -220,11 +221,11 @@ async function saveForm(s, body, who) {
         for (const [own, theirs] of Object.entries(k.reference.map)) if (own !== s.source.context) columns[own] = v?.[theirs] ?? null;
         // new records too: the referenced row's context must be the record's context
         const ctxCol = s.source.context ? k.reference.map[s.source.context] : null;
-        if (ctxCol && v?.[ctxCol] != null && v[ctxCol] !== ownContext) throw new Error(`${labelOf(k)}: a reference to a row of another context is not allowed`);
+        if (ctxCol && v?.[ctxCol] != null && v[ctxCol] !== ownContext) throw new Error(t('server.foreignContext', { field: labelOf(k) }));
       } else columns[n] = toDb(k, v, emptyText);
     }
     if (current) {
-      for (const a of s.source.key) if (a in columns && columns[a] !== current._key[a]) throw new Error(`Key field ${K[a] ? labelOf(K[a]) : a} cannot change on a saved record`);
+      for (const a of s.source.key) if (a in columns && columns[a] !== current._key[a]) throw new Error(t('server.keyChange', { field: K[a] ? labelOf(K[a]) : a }));
       const values = [];
       const set = Object.entries(columns).map(([col, v]) => { values.push(v); return `${id(col)} = $${values.length}`; });
       if (set.length) await c.query(`update ${T(s.source.table)} t set ${set.join(', ')} where ${keyWhere(s, key, values)}`, values);
@@ -243,7 +244,7 @@ async function saveForm(s, body, who) {
       if (!v) { await c.query(`delete from ${T(k.source.table)} where ${where}`, kv); continue; }
       const data = fromUpload(v.upload);
       const name = typeof v.name === 'string' ? v.name.slice(0, 200) : null;
-      if (data.length > maxBytes(k)) throw new Error(`${labelOf(k)}: file is over ${maxBytes(k) >> 20} MB`);
+      if (data.length > maxBytes(k)) throw new Error(t('server.fileTooBig', { field: labelOf(k), max: maxBytes(k) >> 20 }));
       const sha = createHash('sha256').update(data).digest('hex');
       let cols, vals;
       if (k.type === 'file') {
@@ -253,9 +254,9 @@ async function saveForm(s, body, who) {
         vals = [data, KINDS[d.kind]?.mime ?? 'application/octet-stream', data.length, sha, name, new Date(), writer];
       } else {
         const mime = imageMime(data);
-        if (!mime) throw new Error(`${labelOf(k)}: not a JPEG, PNG, WebP or GIF image`);
+        if (!mime) throw new Error(t('server.notImage', { field: labelOf(k) }));
         const thumb = v.thumb ? Buffer.from(v.thumb, 'base64') : null;
-        if (thumb && (thumb.length > THUMB_MAX || !imageMime(thumb))) throw new Error(`${labelOf(k)}: thumbnail is not valid`);
+        if (thumb && (thumb.length > THUMB_MAX || !imageMime(thumb))) throw new Error(t('server.badThumb', { field: labelOf(k) }));
         const size = (x) => (Number.isInteger(x) && x > 0 && x < 100_000 ? x : null);
         cols = ['data', 'mime', 'thumb', 'width', 'height', 'bytes', 'sha256', 'name', 'changed', 'who'];
         vals = [data, mime, thumb, size(v.width), size(v.height), data.length, sha, name, new Date(), writer];
@@ -290,11 +291,11 @@ async function saveForm(s, body, who) {
   }
 }
 export function translateError(e) {
-  if (e.code === '23505') return `A row with the same key already exists (${e.detail ?? e.constraint})`;
-  if (e.code === '23503') return `The referenced row does not exist (${e.constraint})`;
-  if (e.code === '23514') return `The value breaks the database check ${e.constraint}`;
-  if (e.code === '23502') return `Required column ${e.column} is missing`;
-  if (e.code === '22P02' || e.code === '22007' || e.code === '22008') return `Invalid value: ${e.message}`;
+  if (e.code === '23505') return t('server.duplicate', { detail: e.detail ?? e.constraint });
+  if (e.code === '23503') return t('server.refMissing', { detail: e.constraint });
+  if (e.code === '23514') return t('server.check', { detail: e.constraint });
+  if (e.code === '23502') return t('server.required', { field: e.column });
+  if (e.code === '22P02' || e.code === '22007' || e.code === '22008') return t('server.invalid', { detail: e.message });
   return e.message;
 }
 
@@ -390,7 +391,7 @@ const routes = {
     pruneUploads();
     let held = 0;
     for (const x of uploads.values()) held += x.bytes;
-    if (held + data.length > 200 << 20) throw new Error('Too many uploads in progress, try again later');
+    if (held + data.length > 200 << 20) throw new Error(t('server.uploadsBusy'));
     const x = uploads.get(u) ?? { parts: [], count, bytes: 0, time: Date.now() };
     if (x.count !== count) throw new Error('bad part');
     if (!x.parts[n]) x.bytes += data.length;

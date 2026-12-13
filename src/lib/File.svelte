@@ -8,16 +8,12 @@
   import { upload, attachmentUrl } from './api.js';
   import { KINDS, accept, kindFromName, detect } from './fileKinds.js';
   import { t, label, formatNumber } from './i18n.js';
+  import { kindName, kindList, detectMessage } from './messages.js';
 
   let { value = $bindable(), field, id, invalid = false } = $props();
 
   const currentKey = getContext('fc-key') ?? (() => null);
   const max = $derived(Math.min(100, field.max ?? 25) * (1 << 20));
-  const kindName = (k) => t(`kind.${k}`);
-  const kindList = (types) => {
-    const n = (types ?? []).map(kindName);
-    return n.length > 1 ? `${n.slice(0, -1).join(', ')} ${t('list.or')} ${n.at(-1)}` : (n[0] ?? '');
-  };
   const allowed = $derived(field.types?.length ? t('fileField.allowedKinds', { kinds: kindList(field.types), mb: max >> 20 }) : t('fileField.allowedAny', { mb: max >> 20 }));
 
   let picker = $state();
@@ -34,12 +30,6 @@
   const kind = $derived(value ? (value.kind ?? kindFromName(value.name)) : null);
   const mark = $derived(kind ? kind.toUpperCase() : value ? '?' : '');
   const viewable = $derived(['csv', 'zip', 'txt', 'json'].includes(kind));
-  function detectError(r) {
-    if (r.error === 'notAllowed') return t('file.notAllowed', { types: kindList(r.types) });
-    if (r.error === 'contentMismatch') return r.actual ? t('file.contentMismatch', { actual: kindName(r.actual), expected: kindName(r.expected) }) : t('file.contentNot', { expected: kindName(r.expected) });
-    if (r.error === 'extensionMismatch') return t('file.extensionMismatch', { kind: kindName(r.kind), extension: r.extension || t('file.noExtension') });
-    return r.error;
-  }
 
   async function take(file) {
     if (!file || progress != null) return;
@@ -51,7 +41,7 @@
       // the content is checked here already (the backend checks again): a wrong kind never leaves the browser
       const bytes = new Uint8Array(await file.arrayBuffer());
       const r = detect(bytes, file.name, field.types);
-      if (r.error) throw new Error(detectError(r));
+      if (r.error) throw new Error(detectMessage(r));
       const content = r.kind;
       progress = 0;
       const id = await upload(file, (x) => (progress = x));

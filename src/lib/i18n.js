@@ -14,6 +14,9 @@ function initialLang() {
     const saved = globalThis.localStorage?.getItem('fc-lang');
     if (LANGS.includes(saved)) return saved;
   } catch { /* storage blocked */ }
+  // the deployment's default (VITE_FC_LANG at build time; FC_LANG for a backend in Node), else the browser's language
+  const fixed = import.meta.env?.VITE_FC_LANG ?? globalThis.process?.env?.FC_LANG;
+  if (LANGS.includes(fixed)) return fixed;
   return String(globalThis.navigator?.language ?? '').toLowerCase().startsWith('fi') ? 'fi' : 'en';
 }
 

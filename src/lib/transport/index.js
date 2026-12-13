@@ -3,11 +3,12 @@
 //   http     REST + server-sent events (server/http.mjs, or your own server speaking the contract)  [default]
 //   ws       one WebSocket with the generic req/res/ind protocol (server/http.mjs --ws, or your gateway)
 //   sandbox  the memory backend running in the browser itself (SharedWorker + IndexedDB): no server at all
-// Only the chosen module ends up in the bundle: the name is a build-time constant and the other branches drop out.
+//   <path>   a transport module of your own with the same exports (tools/vite-config.js); NAME is then 'custom'
+// Only the chosen module ends up in the bundle: the alias @fc-transport points at it (tools/vite-config.js).
 export const NAME = import.meta.env?.VITE_FC_TRANSPORT || 'http';
 
 let impl = null;
-const load = () => (impl ??= NAME === 'ws' ? import('./ws.js') : NAME === 'sandbox' ? import('./sandbox.js') : import('./http.js'));
+const load = () => (impl ??= import('@fc-transport'));
 
 /** Call a backend route. Resolves to its value, throws Error(message). Save passes {retries: 1}: never retried. */
 export async function call(route, params = {}, opts = {}) {

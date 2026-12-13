@@ -6,8 +6,8 @@
 // Saves are pushed to every tab as {type:'ind', channel:'change', value:{type:'change', form, key, fields, who, version}}.
 import { createMemoryBackend } from '../../../server/memory-core.js';
 
-const schemaFiles = import.meta.glob('../../schemas/*.json', { eager: true, import: 'default' });
-const dataFiles = import.meta.glob('../../schemas/data/*.json', { eager: true, import: 'default' });
+const schemaFiles = import.meta.glob('@fc-schemas/*.json', { eager: true, import: 'default' });
+const dataFiles = import.meta.glob('@fc-schemas/data/*.json', { eager: true, import: 'default' });
 const schemas = Object.values(schemaFiles);
 const data = Object.fromEntries(Object.entries(dataFiles).map(([p, d]) => [p.split('/').pop().replace(/\.json$/, ''), d]));
 

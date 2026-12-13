@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { defineConfig } from 'vite';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
-import devApi from './tools/dev-api.js';
-
+// The app's own build and dev server; tools/vite-config.js has the options (schemas, transport, backend, language).
 // devApi serves the backend contract under /api during `npm run dev` (FC_BACKEND, default server/memory.mjs).
 // To open the dev server from other machines, run `vite --host` and add their names to server.allowedHosts.
-export default defineConfig({
-  plugins: [svelte(), devApi()],
-  base: './',
-  worker: { format: 'es' },
-});
+import { defineConfig } from 'vite';
+import { formcraftConfig } from './tools/vite-config.js';
+
+export default defineConfig(formcraftConfig());

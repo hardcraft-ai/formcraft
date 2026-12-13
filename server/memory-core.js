@@ -11,7 +11,9 @@
 //     sha256    async (Uint8Array) → hex string (Node: node:crypto, browser: crypto.subtle)
 //   → { ROUTES, query(route, params), save(form, body, who), translateError, close, snapshot(), restore(snapshot) }
 import { run, searchText } from '../src/lib/query.js';
-import { KINDS, IMAGE_KINDS, detectContent, detect, detectMessage } from '../src/lib/fileKinds.js';
+import { t } from '../src/lib/i18n.js';
+import { detectMessage, fieldLabel as labelOf } from '../src/lib/messages.js';
+import { KINDS, IMAGE_KINDS, detectContent, detect } from '../src/lib/fileKinds.js';
 
 export const IMAGE_MAX = 25 << 20, FILE_MAX = 100 << 20, THUMB_MAX = 256 << 10, UPLOAD_CHUNK = 512 << 10;
 const UPLOAD_TTL = 15 * 60_000, UPLOADS_MAX_BYTES = 200 << 20;
@@ -43,7 +45,6 @@ const fieldsOf = (s) => s.sections.flatMap((x) => x.fields);
 const listFields = (s) => fieldsOf(s).filter((k) => k.type !== 'rows' && !ATTACHMENT.has(k.type));
 // HTTP sends objects as JSON text, other transports as objects
 const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v ?? null);
-const labelOf = (k) => (typeof k.label === 'object' && k.label ? k.label.en ?? Object.values(k.label)[0] : k.label) ?? k.name;
 
 // field-level comparison: '' = missing, empty row cells dropped, object key order ignored
 function normal(v) {
@@ -142,8 +143,8 @@ export function createMemoryBackend({ schemas, data = {}, context = 'demo', sha2
   const uploads = new Map();
   function fromUpload(id) {
     const x = uploads.get(id);
-    if (!x) throw new Error('Upload expired or unknown, send the file again');
-    if (x.parts.filter(Boolean).length !== x.count) throw new Error('Upload is not complete');
+    if (!x) throw new Error(t('server.uploadExpired'));
+    if (x.parts.filter(Boolean).length !== x.count) throw new Error(t('server.uploadIncomplete'));
     return concat(x.parts);
   }
   async function attachment(k, v) {
@@ -151,13 +152,13 @@ export function createMemoryBackend({ schemas, data = {}, context = 'demo', sha2
     const name = typeof v.name === 'string' ? v.name.slice(0, 200) : null;
     const max = k.type === 'image' ? IMAGE_MAX : Math.min(FILE_MAX, (k.max ?? 25) << 20);
     const label = labelOf(k);
-    if (bytes.length > max) throw new Error(`${label}: file is over ${max >> 20} MB`);
+    if (bytes.length > max) throw new Error(t('server.fileTooBig', { field: label, max: max >> 20 }));
     const sha = await sha256(bytes);
     if (k.type === 'image') {
       const kind = detectContent(bytes, null, IMAGE_KINDS);
-      if (!kind) throw new Error(`${label}: not a JPEG, PNG, WebP or GIF image`);
+      if (!kind) throw new Error(t('server.notImage', { field: label }));
       const thumb = v.thumb ? fromBase64(v.thumb) : null;
-      if (thumb && (thumb.length > THUMB_MAX || !detectContent(thumb, null, IMAGE_KINDS))) throw new Error(`${label}: thumbnail is not valid`);
+      if (thumb && (thumb.length > THUMB_MAX || !detectContent(thumb, null, IMAGE_KINDS))) throw new Error(t('server.badThumb', { field: label }));
       const size = (x) => (Number.isInteger(x) && x > 0 && x < 100_000 ? x : null);
       return { data: bytes, mime: KINDS[kind].mime, thumb, width: size(v.width), height: size(v.height), sha, name, upload: v.upload };
     }
@@ -174,7 +175,7 @@ export function createMemoryBackend({ schemas, data = {}, context = 'demo', sha2
       const { changes = {}, base = {} } = body ?? {};
       const K = Object.fromEntries(fieldsOf(s).map((k) => [k.name, k]));
       const current = body.key ? record(l, parse(body.key)) : null;
-      if (body.key && !current) throw new Error('The record has been deleted');
+      if (body.key && !current) throw new Error(t('server.deleted'));
       const accepted = {}, conflicts = {};
       for (const [n, v] of Object.entries(changes)) {
         if (!K[n]) continue;
@@ -188,7 +189,7 @@ export function createMemoryBackend({ schemas, data = {}, context = 'demo', sha2
       const ownContext = current ? current[s.source.context] ?? columnValue(s, current, s.source.context) : context;
       for (const [n, v] of Object.entries(accepted)) {
         const ctxCol = K[n].type === 'reference' && s.source.context ? K[n].reference.map?.[s.source.context] : null;
-        if (ctxCol && v?.[ctxCol] != null && v[ctxCol] !== ownContext) throw new Error(`${labelOf(K[n])}: a reference to a row of another context is not allowed`);
+        if (ctxCol && v?.[ctxCol] != null && v[ctxCol] !== ownContext) throw new Error(t('server.foreignContext', { field: labelOf(K[n]) }));
       }
       // all checks first, then all changes at once (like a transaction)
       const files = {};
@@ -197,16 +198,16 @@ export function createMemoryBackend({ schemas, data = {}, context = 'demo', sha2
       for (const [n, v] of Object.entries(accepted)) if (!ATTACHMENT.has(K[n].type)) { if (v === '' || v == null) delete values[n]; else values[n] = v; }
       let key;
       if (current) {
-        for (const a of s.source.key) if (columnValue(s, values, a) !== current._key[a]) throw new Error(`Key field ${K[a] ? labelOf(K[a]) : a} cannot change on a saved record`);
+        for (const a of s.source.key) if (columnValue(s, values, a) !== current._key[a]) throw new Error(t('server.keyChange', { field: K[a] ? labelOf(K[a]) : a }));
         key = current._key;
       } else {
         if (s.source.context) values[s.source.context] = context;
-        for (const a of s.source.key) if (columnValue(s, values, a) == null || columnValue(s, values, a) === '') throw new Error(`Required column ${a} is missing`);
+        for (const a of s.source.key) if (columnValue(s, values, a) == null || columnValue(s, values, a) === '') throw new Error(t('server.required', { field: a }));
         key = keyObject(s, values);
-        if (l.records.has(keyText(s, key))) throw new Error(`A record with the same key already exists (${Object.values(key).join('/')})`);
+        if (l.records.has(keyText(s, key))) throw new Error(t('server.duplicate', { detail: Object.values(key).join('/') }));
       }
       for (const k of fieldsOf(s)) if (k.required && !ATTACHMENT.has(k.type) && k.type !== 'rows' && (values[k.name] == null || values[k.name] === ''))
-        throw new Error(`Required column ${k.name} is missing`);
+        throw new Error(t('server.required', { field: labelOf(k) }));
       const kt = keyText(s, key);
       const version = (l.records.get(kt)?.version ?? 0) + 1;
       l.records.set(kt, { values, version, who: `formcraft:${who ?? body.who?.name ?? 'unknown'}` });
@@ -304,7 +305,7 @@ export function createMemoryBackend({ schemas, data = {}, context = 'demo', sha2
       const x = uploads.get(id) ?? { parts: [], count, time: t };
       if (x.count !== count) throw new Error('bad part');
       const held = [...uploads.values()].reduce((s, u) => s + u.parts.reduce((a, b) => a + (b?.length ?? 0), 0), 0);
-      if (held + bytes.length > UPLOADS_MAX_BYTES) throw new Error('Too many uploads in progress, try again later');
+      if (held + bytes.length > UPLOADS_MAX_BYTES) throw new Error(t('server.uploadsBusy'));
       x.parts[n] = bytes;
       x.time = t;
       uploads.set(id, x);

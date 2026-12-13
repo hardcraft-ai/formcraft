@@ -30,7 +30,6 @@ export const extension = (name) => String(name ?? '').toLowerCase().match(/\.[^.
 export const accept = (types) => (types?.length ? types.flatMap((t) => [...(KINDS[t]?.extensions ?? []), KINDS[t]?.mime]).filter(Boolean).join(',') : undefined);
 
 /** English display names of the allowed kinds (the UI may translate each with t('kind.<id>')). */
-export const kindNames = (types) => (types ?? []).map((t) => KINDS[t]?.name ?? t);
 
 /** Quick check from the name (browser, before upload): kind id or null. */
 export function kindFromName(name, types) {
@@ -69,11 +68,3 @@ export function detect(b, name, types) {
   return { kind: byContent };
 }
 
-/** English error text for a detect() result (backends; the UI uses its own translations). */
-export function detectMessage(r) {
-  const n = (k) => KINDS[k]?.name ?? k;
-  if (r.error === 'notAllowed') return `content is not ${kindNames(r.types).join(' or ')}`;
-  if (r.error === 'contentMismatch') return r.actual ? `content is ${n(r.actual)}, the name says ${n(r.expected)}` : `content is not ${n(r.expected)}`;
-  if (r.error === 'extensionMismatch') return `content is ${n(r.kind)}, but the name ends in ${r.extension || 'nothing'}`;
-  return '';
-}

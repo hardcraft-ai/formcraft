@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Form schemas bundled with the app (src/schemas/*.json), in the order of their "order" key, then by name.
+// Form schemas bundled with the app (the folder FC_SCHEMAS, default src/schemas: *.json), in the order of their "order" key,
+// then by name.
 // The form is chosen with ?form=<name>; default the first one.
 // Data never comes to the browser in one go: table, form and reference fetch only what they need from the backend.
 import { label } from '../lib/i18n.js';
 
-const files = import.meta.glob('./*.json', { eager: true, import: 'default' });
+const files = import.meta.glob('@fc-schemas/*.json', { eager: true, import: 'default' });
 
 export const SCHEMAS = Object.values(files)
   .sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.name.localeCompare(b.name))

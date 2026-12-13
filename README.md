@@ -26,6 +26,9 @@ Other ways to run it:
 
 The bundled servers have **no authentication**: run them on localhost, or behind your own gateway (see Security).
 
+Links: `?form=part` opens a form's table, `?form=part&key={"org":"demo","id":"P0001"}` (URL-encoded JSON key) opens
+that record on the form, e.g. from another application's page.
+
 ## Backends
 
 A backend is a module with `ROUTES`, `query(route, params)` and `save(form, body, who)`; the transports in `server/` turn

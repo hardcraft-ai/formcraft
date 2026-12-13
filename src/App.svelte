@@ -37,8 +37,12 @@
   // mode: table | form | schema
   const MODES = ['table', 'form', 'schema'];
   const storedMode = localStorage.getItem('fc-mode');
-  const openedAtStart = read(`fc-opened-${CHOICE.name}`);
-  let mode = $state(MODES.includes(storedMode) ? (storedMode === 'form' && !openedAtStart ? 'table' : storedMode) : MODES[0]);
+  // ?key=<JSON key> opens that record on the form (a link from another page); otherwise the record open last time
+  const urlKey = (() => {
+    try { const k = JSON.parse(new URLSearchParams(location.search).get('key') ?? 'null'); return k && typeof k === 'object' && !Array.isArray(k) ? k : null; } catch { return null; }
+  })();
+  const openedAtStart = urlKey ?? read(`fc-opened-${CHOICE.name}`);
+  let mode = $state(urlKey ? 'form' : MODES.includes(storedMode) ? (storedMode === 'form' && !openedAtStart ? 'table' : storedMode) : MODES[0]);
   $effect(() => localStorage.setItem('fc-mode', mode));
 
   // table: source and query survive a visit to the form (previous/next walk the same result)
@@ -223,7 +227,15 @@
     const r = await source.fetch(position + d);
     if (r) { await openRecord(r._key, position + d); setTimeout(() => document.querySelector('.fc-main [data-fc-field]')?.focus()); }
   }
-  onMount(() => { if (openedAtStart) openRecord(openedAtStart, null, false); }); // restoring does not switch the view
+  onMount(() => {
+    if (!openedAtStart) return;
+    openRecord(openedAtStart, null, !!urlKey); // restoring does not switch the view; a link does
+    if (urlKey) { // the link has done its work: a reload keeps the record the user moved to
+      const u = new URL(location.href);
+      u.searchParams.delete('key');
+      history.replaceState(null, '', u);
+    }
+  });
 
   function nextName() {
     const i = collab.NAME_CHOICES.findIndex(([n]) => n === me.name);

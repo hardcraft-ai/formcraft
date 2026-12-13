@@ -106,6 +106,9 @@ same keys. A new language is a new pair of dictionary files plus an entry in `LA
 - The context (organisation, tenant) of a new record comes from the server, never from the client.
 - **The bundled servers do not authenticate.** Put them behind a gateway that signs users in, authorises each route
   (readers: read routes; editors: also `save` and `upload`) and passes the signed-in user as the writer.
+- Behind such a gateway, `node server/http.mjs --dist dist --user-header X-Remote-User --trust <gateway address>`
+  takes the writer from the gateway's header (believed only from the trusted addresses), refuses calls without it and
+  tells the page who is signed in (`GET /api/user`).
 
 ## Licence
 

@@ -85,4 +85,10 @@ export function publish(channel, value) {
   presence.postMessage(value);
 }
 
-export const user = async () => null;
+/** Signed-in user when the server runs behind a gateway (--user-header), else null. */
+export async function user() {
+  try {
+    const r = await fetch(url('api/user'), { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}

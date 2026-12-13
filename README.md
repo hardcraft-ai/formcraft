@@ -67,9 +67,34 @@ demo data (fictional) is made by `npm run demo-data`.
 - Alt+PageUp / Alt+PageDown browse records of the same result; Alt+S opens the schema editor; Alt+1…9 picks a skin.
 - In a conflict: Alt+O takes the other value, Alt+P keeps yours.
 
+## Using FormCraft in your own project
+
+Install FormCraft as a dependency and keep only your own parts in your project: schemas, a transport for your gateway if
+the built-in ones do not fit, and your backend. `tools/vite-config.js` builds the app with them:
+
+```js
+// vite.config.js
+import { defineConfig } from 'vite';
+import { formcraftConfig } from 'formcraft/tools/vite-config.js';
+
+export default defineConfig(formcraftConfig({
+  schemas: 'schemas',                       // your *.json form schemas (FC_SCHEMAS); the backend reads the same folder
+  transport: 'src/my-transport.js',         // or http | ws | sandbox (VITE_FC_TRANSPORT)
+  backend: 'node_modules/formcraft/server/postgres.mjs', // served under /api by `vite` (FC_BACKEND)
+  lang: 'fi',                               // default language (VITE_FC_LANG)
+  outDir: 'dist',
+}));
+```
+
+Your project needs `vite`, `svelte` and `@sveltejs/vite-plugin-svelte` as dev dependencies, and should run
+`node node_modules/formcraft/tools/fetch-fonts.mjs` after install (e.g. as `postinstall`). A transport module exports
+`call(route, params, { timeout, retries })`, `subscribe(channel, fn)`, `publish(channel, value)` and `user()`, like
+`src/lib/transport/ws.js`; run `node node_modules/formcraft/tools/conformance.mjs --base … --form …` against your backend.
+
 ## Languages
 
-English and Finnish (EN | FI in the header; the default follows the browser). Dictionaries are `src/i18n/*.en.js` and
+English and Finnish (EN | FI in the header; the default follows the browser, or `VITE_FC_LANG` at build time). Backend
+messages use the server's language, `FC_LANG`. Dictionaries are `src/i18n/*.en.js` and
 `*.fi.js`; schema labels may be a string or `{ "en": …, "fi": … }`. `npm test` checks that the dictionaries have the
 same keys. A new language is a new pair of dictionary files plus an entry in `LANGS` (`src/lib/i18n.js`).
 

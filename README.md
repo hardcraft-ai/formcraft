@@ -10,6 +10,8 @@ changed differently becomes a conflict, and everyone sees who is on which field.
 The backend is yours. FormCraft speaks a small contract (HTTP + SSE, or WebSocket) and ships three backends: an
 in-memory reference, PostgreSQL, and a sandbox that runs entirely in the browser.
 
+[FormCraft](https://hardcraft.ai/formcraft/) is part of [Hardcraft](https://hardcraft.ai): open bench tools for embedded developers, designed with AI.
+
 ## Quick start
 
     npm install
